@@ -1,5 +1,7 @@
 # Digital Logic
 
+📖 **Detailed study notes: [NOTES.md](NOTES.md)** — concepts, worked examples, cheat sheet and original practice questions for the Mon 28 Dec sprint slot (with COA).
+
 **Approximate weightage:** ~6.7 avg (range 5-8) · **Priority:** A · **Sprint slot:** 28 Dec (with COA)
 
 > Weightages are approximate analyst estimates from tagging past papers, not official guarantees. GATE does not publish subject-wise marks. Sources: [weightage analysis 2014-2026](https://www.pennylume.com/blog/gate-cse-subject-wise-weightage) · [topic frequency 2021-2026](https://www.zenalpha.me/blog/gate-cs-most-important-topics-pyq-analysis) · [GATE 2027 syllabus summary](https://www.pennylume.com/blog/gate-cse-syllabus-2027)

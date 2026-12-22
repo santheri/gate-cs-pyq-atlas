@@ -1,5 +1,7 @@
 # Programming and Data Structures
 
+📚 **Study notes:** [NOTES.md](NOTES.md) — detailed notes with worked C traces, formulas, original practice questions and a revision checklist for the 23–24 Dec sprint slot.
+
 **Approximate weightage:** ~8.7 avg (range 6-11) · **Priority:** S · **Sprint slot:** 23-24 Dec
 
 > Weightages are approximate analyst estimates from tagging past papers, not official guarantees. GATE does not publish subject-wise marks. Sources: [weightage analysis 2014-2026](https://www.pennylume.com/blog/gate-cse-subject-wise-weightage) · [topic frequency 2021-2026](https://www.zenalpha.me/blog/gate-cs-most-important-topics-pyq-analysis) · [GATE 2027 syllabus summary](https://www.pennylume.com/blog/gate-cse-syllabus-2027)

@@ -2,6 +2,8 @@
 
 **Approximate weightage:** ~8.6 avg (range 6-11) · **Priority:** S · **Sprint slot:** 25 Dec
 
+> 📖 **Detailed study notes:** [NOTES.md](NOTES.md) — explanations, worked examples, cheat-sheet and original practice for the sprint day.
+
 > Weightages are approximate analyst estimates from tagging past papers, not official guarantees. GATE does not publish subject-wise marks. Sources: [weightage analysis 2014-2026](https://www.pennylume.com/blog/gate-cse-subject-wise-weightage) · [topic frequency 2021-2026](https://www.zenalpha.me/blog/gate-cs-most-important-topics-pyq-analysis) · [GATE 2027 syllabus summary](https://www.pennylume.com/blog/gate-cse-syllabus-2027)
 
 ## Why it matters

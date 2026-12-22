@@ -1,5 +1,7 @@
 # Computer Networks
 
+📖 **Detailed study notes: [NOTES.md](NOTES.md)** — concepts, worked numericals, cheat sheet and original practice questions for the Tue 29 Dec sprint slot.
+
 **Approximate weightage:** ~8.3 avg (range 6-10) · **Priority:** S · **Sprint slot:** 29 Dec
 
 > Weightages are approximate analyst estimates from tagging past papers, not official guarantees. GATE does not publish subject-wise marks. Sources: [weightage analysis 2014-2026](https://www.pennylume.com/blog/gate-cse-subject-wise-weightage) · [topic frequency 2021-2026](https://www.zenalpha.me/blog/gate-cs-most-important-topics-pyq-analysis) · [GATE 2027 syllabus summary](https://www.pennylume.com/blog/gate-cse-syllabus-2027)

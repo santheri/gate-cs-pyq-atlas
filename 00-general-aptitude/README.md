@@ -2,6 +2,8 @@
 
 **Approximate weightage:** 15 marks fixed · **Priority:** S · **Sprint slot:** Daily + 1 Jan
 
+> 📚 **Detailed study notes:** [NOTES.md](NOTES.md) — concepts, worked examples, cheat sheet and original practice questions.
+
 > Weightages are approximate analyst estimates from tagging past papers, not official guarantees. GATE does not publish subject-wise marks. Sources: [weightage analysis 2014-2026](https://www.pennylume.com/blog/gate-cse-subject-wise-weightage) · [topic frequency 2021-2026](https://www.zenalpha.me/blog/gate-cs-most-important-topics-pyq-analysis) · [GATE 2027 syllabus summary](https://www.pennylume.com/blog/gate-cse-syllabus-2027)
 
 ## Why it matters

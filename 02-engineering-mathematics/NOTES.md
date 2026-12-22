@@ -26,9 +26,93 @@
 | 🟠 High-yield | Distributions | Recognise from the story; mean/variance table | NAT |
 | 🟡 Good-to-cover | Integration & ODE basics | Symmetry, simple first-order ODEs | MCQ |
 
+
+---
+
+## 🧠 Important concepts in very simple words
+
+> [!TIP]
+> Read this section first if the detailed sections below feel heavy. Each idea here is the same idea explained later, just in everyday words. Then go to the detailed section for the formulas and worked examples.
+
+### 🎯 Eigenvalues and eigenvectors — directions a matrix only stretches
+
+- A matrix (a grid of numbers that moves points around) usually turns an arrow to point in a new direction. An **eigenvector** is a special arrow that does **not** turn — it only gets longer, shorter, or flipped. The **eigenvalue** is simply how much it stretches.
+- Mini example: if $Av = 5v$, the arrow $v$ keeps its direction and becomes 5 times as long. If the eigenvalue is $0$, that direction gets squashed flat to nothing.
+- Analogy: pushing a rubber sheet — most lines drawn on it tilt, but a few special lines only stretch. Those are the eigenvector directions.
+
+> [!IMPORTANT]
+> **Remember this line:** eigenvalues add up to the trace (sum of the diagonal) and multiply to the determinant — check these two before doing any heavy calculation.
+
+### 🔍 Conditional probability and Bayes — updating a guess after seeing a clue
+
+- **Conditional probability** means: "now that I know this clue happened, what is the chance of that?" Knowing the clue shrinks the world you are looking at.
+- **Bayes' rule** flips the question around. You may know "if the part came from Machine 2, how often is it defective?" but you want "the part is defective — how likely is Machine 2?" Bayes does that flip, but only after weighing how common each machine was to begin with (that starting share is called the **prior**, meaning "what we believed before the clue").
+- Analogy: a medical test can be accurate, yet if the disease is very rare, many positive results are still false alarms. The rarity (prior) matters as much as the test.
+
+| Word | Plain meaning |
+|---|---|
+| Prior | How likely each cause was before seeing the clue |
+| Likelihood | How well each cause explains the clue |
+| Posterior | Updated belief after combining prior and clue |
+
+> [!IMPORTANT]
+> **Remember this line:** posterior = likelihood × prior, divided by the total chance of the clue — never skip that final division (normalising).
+
+### 🎲 Random variables, expectation and variance — the average and the spread
+
+- A **random variable** is just a number whose value depends on chance, like the number on a die roll or tomorrow's rainfall. **Expectation** (written $E[X]$) is its long-run average if you repeated the experiment many, many times. **Variance** measures how spread out the values are around that average — big variance means wild swings, small variance means predictable.
+- Mini example: a fair die averages $3.5$, even though you can never roll $3.5$. The average is a balance point, not a possible result.
+- Analogy: expectation is where a seesaw balances; variance tells you how far the weights sit from the middle.
+
+| Type | Values it takes | Chance is given by |
+|---|---|---|
+| Discrete | Separate values, like 0, 1, 2 heads | A list of probabilities (PMF) |
+| Continuous | Any value in a range, like height | Area under a curve (PDF) |
+
+> [!IMPORTANT]
+> **Remember this line:** averages always add up, even for dependent quantities — but spreads (variances) only add cleanly when the quantities are independent (one tells you nothing about the other).
+
+### 🧩 Matrices, rank and linear systems — how much real information is there?
+
+- **Rank** counts how many rows of a matrix carry genuinely new information. A row that is just a copy or a multiple of another row adds nothing — like hearing the same rumour twice.
+- A system of equations (several equations that must all hold at once) can have no answer, exactly one answer, or endless answers. Which case you are in depends on whether the equations agree with each other and whether there are enough independent equations to pin down every unknown.
+- Mini example: $x + y = 2$ and $2x + 2y = 4$ say the same thing twice, so endless pairs $(x, y)$ work. Change the second to $2x + 2y = 5$ and they contradict each other — no answer at all.
+
+> [!IMPORTANT]
+> **Remember this line:** compare the rank of $A$ with the rank of $[A \mid b]$ (the matrix with the right-hand side attached) — if they differ, there is no solution, whatever the determinant says.
+
+### 📈 Limits, continuity, differentiability and maxima/minima — zooming in on a graph
+
+- A **limit** asks: "as $x$ gets very close to this point, what value does the function head towards?" It does not care what happens exactly at the point. **Continuous** means the graph has no jump or hole there — you could draw it without lifting your pen. **Differentiable** means the graph is smooth there, with one clear slope and no sharp corner.
+- Analogy: $|x|$ (the V-shaped graph) is continuous at $0$ — no break — but it has a sharp corner, so it is not differentiable there. Smooth implies unbroken, but unbroken does not imply smooth.
+- For the biggest or smallest value on an interval (a stretch of $x$ values with two ends), check three kinds of places: flat spots, sharp corners, and the two ends themselves.
+
+> [!IMPORTANT]
+> **Remember this line:** on a closed interval, always evaluate the endpoints — the maximum very often hides there, not where the derivative is zero.
+
+### 📦 Distributions — ready-made shapes for common chance stories
+
+- A **distribution** is a ready-made recipe that says how likely each outcome is. Instead of deriving everything from scratch, you recognise the story, pick the matching recipe, and read off its average and spread from the table in Section 6.
+- Mini examples: counting heads in 10 coin tosses is **binomial** (fixed number of yes/no tries); counting buses arriving in an hour is **Poisson** (rare events in a time window); waiting time for the next bus is **exponential**; a spinner equally likely to stop anywhere is **uniform**; heights clustering around an average form the bell-shaped **normal** curve.
+- The exponential distribution is **memoryless**, meaning "having already waited tells you nothing about how much longer" — like a bus service with no timetable memory.
+
+| Story you see | Distribution to pick |
+|---|---|
+| Fixed tries, success or failure each time | Binomial |
+| Count of rare events in an interval | Poisson |
+| Waiting time until the next event | Exponential |
+| Equally likely anywhere in a range | Uniform |
+| Bell curve around an average | Normal |
+
+> [!IMPORTANT]
+> **Remember this line:** for Poisson, mean = variance = $\lambda$ — and always check that $\lambda$ matches the time interval the question actually asks about.
+
+
 ---
 
 ## 1. Linear algebra: rank and systems 🟠
+
+**In simple words:** rank counts how many equations carry genuinely new information, and that count alone tells you whether a system has no answer, one answer, or endless answers.
 
 **Rank** of a matrix = number of linearly independent rows = number of independent columns = number of non-zero rows after row reduction. Row operations (swap, scale by non-zero, add multiple of one row to another) preserve rank and the solution set of $Ax=b$.
 
@@ -40,7 +124,13 @@
 > - $\text{rank}(A) = \text{rank}([A\mid b]) = n$ → **unique solution**
 > - $\text{rank}(A) = \text{rank}([A\mid b]) < n$ → **infinitely many**, with $n - \text{rank}$ free parameters
 
-Homogeneous systems ($b=0$) always have the trivial solution; non-trivial solutions exist iff $\text{rank} < n$ (for square $A$: iff $\det A = 0$). Determinant facts: $\det(AB)=\det A \det B$, $\det(kA)=k^n\det A$ for $n\times n$, $\det(A^T)=\det A$, swapping rows flips sign, triangular determinant = product of diagonal. $A$ invertible $\Leftrightarrow$ $\det A \ne 0$ $\Leftrightarrow$ full rank $\Leftrightarrow$ columns independent.
+Homogeneous systems ($b=0$) always have the trivial solution; non-trivial solutions exist iff $\text{rank} < n$ (for square $A$: iff $\det A = 0$). Determinant facts:
+
+- $\det(AB)=\det A \det B$
+- $\det(kA)=k^n\det A$ for $n\times n$
+- $\det(A^T)=\det A$
+- Swapping rows flips the sign
+- Triangular determinant = product of diagonal entries $A$ invertible $\Leftrightarrow$ $\det A \ne 0$ $\Leftrightarrow$ full rank $\Leftrightarrow$ columns independent.
 
 **Worked example (original).** For which $k$ does $\begin{cases} x + y = 2 \\ 2x + 2y = k \end{cases}$ have solutions? Second row is twice the first on the left, so consistency needs $k = 4$; then rank $=1 < 2$, infinitely many solutions. For $k \ne 4$: no solution. Never a unique solution — the parameter trap in miniature. In bigger systems, row-reduce symbolically and watch where a pivot can vanish; those parameter values are exactly what GATE asks about.
 
@@ -51,6 +141,8 @@ Homogeneous systems ($b=0$) always have the trivial solution; non-trivial soluti
 ---
 
 ## 2. Eigenvalues, eigenvectors, diagonalisation 🔴
+
+**In simple words:** an eigenvector is a direction a matrix only stretches without turning, and the eigenvalue is the stretch factor.
 
 $\lambda$ is an **eigenvalue** of square $A$ if $Av = \lambda v$ for some **non-zero** $v$ (the eigenvector). Eigenvalues are roots of the characteristic polynomial $\det(A - \lambda I) = 0$.
 
@@ -72,6 +164,8 @@ $\lambda$ is an **eigenvalue** of square $A$ if $Av = \lambda v$ for some **non-
 ---
 
 ## 3. Calculus: limits, continuity, differentiability, extrema 🟠
+
+**In simple words:** a limit is where the function is heading, continuity means no break in the graph, differentiability means no sharp corner, and extrema hide at flat spots, corners, or endpoints.
 
 Standard limits: $\lim_{x\to0} \frac{\sin x}{x} = 1$, $\lim_{x\to0} \frac{e^x - 1}{x} = 1$, $\lim_{x\to0} \frac{\ln(1+x)}{x} = 1$, $\lim_{x\to\infty} (1 + \tfrac1x)^x = e$. **L'Hôpital:** for $0/0$ or $\infty/\infty$, differentiate numerator and denominator separately (not the quotient rule) — and re-check the form before applying again.
 
@@ -98,6 +192,8 @@ Standard limits: $\lim_{x\to0} \frac{\sin x}{x} = 1$, $\lim_{x\to0} \frac{e^x - 
 
 ## 4. Probability: conditioning and Bayes 🔴
 
+**In simple words:** conditioning means shrinking your world to the cases where the clue happened, and Bayes flips a probability around while respecting how common each cause was to start with.
+
 $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. Conditional: $P(A\mid B) = P(A\cap B)/P(B)$. Independent: $P(A\cap B) = P(A)P(B)$ — independence is about the product rule, not about disjointness (disjoint non-trivial events are strongly *dependent*: one occurring kills the other).
 
 > [!IMPORTANT]
@@ -114,6 +210,8 @@ $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. Conditional: $P(A\mid B) = P(A\cap B)
 ---
 
 ## 5. Random variables, expectation, variance 🔴
+
+**In simple words:** expectation is the long-run average value, and variance is how wildly the values swing around that average.
 
 Discrete: PMF $p(x)=P(X=x)$, $\sum p = 1$. Continuous: PDF $f \ge 0$, $\int f = 1$, $P(a\le X\le b) = \int_a^b f$; a single point has probability $0$. CDF $F(x)=P(X\le x)$ works for both; $f = F'$ where smooth.
 
@@ -136,7 +234,15 @@ Discrete: PMF $p(x)=P(X=x)$, $\sum p = 1$. Continuous: PDF $f \ge 0$, $\int f = 
 
 ## 6. Distributions 🟠
 
-Recognise the story: fixed trials with success/failure → **binomial**; count of rare events in an interval → **Poisson**; waiting time for a Poisson event → **exponential**; equally likely over an interval → **uniform**; bell curve with $\mu,\sigma$ → **normal**.
+**In simple words:** a distribution is a ready-made recipe for a familiar chance story — recognise the story, pick the recipe, and read off its average and spread.
+
+Recognise the story:
+
+- Fixed trials with success/failure → **binomial**
+- Count of rare events in an interval → **Poisson**
+- Waiting time for a Poisson event → **exponential**
+- Equally likely over an interval → **uniform**
+- Bell curve with $\mu,\sigma$ → **normal**
 
 | Distribution | PMF / PDF | Mean | Variance | Signature |
 |---|---|---|---|---|
@@ -183,63 +289,236 @@ Recognise the story: fixed trials with success/failure → **binomial**; count o
 > [!NOTE]
 > All questions below are **original**, written for this repo in GATE style. They are not PYQs. Timed: ≈2 min each.
 
-**Q1 (MCQ).** A $3\times3$ matrix has eigenvalues $2, -1, 3$. Its trace and determinant are:
-(A) 4 and $-6$  (B) 4 and 6  (C) 6 and $-6$  (D) $-4$ and $-6$
+#### Q1 (MCQ)
+A $3\times3$ matrix has eigenvalues $2, -1, 3$.
 
-**Q2 (NAT).** $A$ is $4\times7$ with rank 3. Nullity of $A$ is ____.
+Its trace and determinant are:
 
-**Q3 (MSQ).** For square $A$, which are equivalent to "$A$ is invertible"?
-(A) $\det A \ne 0$  (B) $0$ is not an eigenvalue  (C) $Ax=0$ has a non-trivial solution  (D) rank$(A)=n$
-
-**Q4 (MCQ).** Eigenvalues of $\begin{pmatrix}5&2&0\\0&-1&7\\0&0&3\end{pmatrix}$ are:
-(A) 5, 2, 7  (B) 5, $-1$, 3  (C) 5, 3, 0  (D) cannot tell without expansion
-
-**Q5 (NAT).** $\lim_{x\to0} \dfrac{\sin 5x}{2x} =$ ____.
-
-**Q6 (MCQ).** $f(x)=|x-1|$ on $[0,3]$. Maximum and minimum values are:
-(A) 2 and 0  (B) 1 and 0  (C) 2 and 1  (D) 3 and 0
-
-**Q7 (NAT).** $\int_{-2}^{2} x^3\,dx =$ ____.
-
-**Q8 (MCQ).** Bag I (chosen with prob. 0.6) has 10% red balls; Bag II (prob. 0.4) has 30% red. A red ball is drawn. P(it came from Bag II) is nearest:
-(A) 0.40  (B) 0.50  (C) 0.67  (D) 0.75
-
-**Q9 (NAT).** $X$ takes $1,2,3$ with probabilities $0.5,0.3,0.2$. $E[X] =$ ____.
-
-**Q10 (MCQ).** If Var$(X)=9$, then Var$(2X+7)$ equals:
-(A) 18  (B) 25  (C) 36  (D) 43
-
-**Q11 (NAT).** $X\sim$ Binomial$(8, 0.5)$. $P(X=8) =$ ____ (as a decimal).
-
-**Q12 (MSQ).** $X\sim$ Poisson$(4)$. Which are true?
-(A) $E[X]=4$  (B) Var$(X)=4$  (C) $P(X=0)=e^{-4}$  (D) $P(X<0)>0$
-
-**Q13 (MCQ).** Waiting time is exponential with mean 10 min. Given 6 min already waited, P(waiting at least 10 more min) equals:
-(A) $e^{-1.6}$  (B) $e^{-1}$  (C) $e^{-0.6}$  (D) $0.4$
-
-**Q14 (NAT).** $X\sim$ Uniform$(2,8)$. $P(X>5) =$ ____.
-
-**Q15 (MSQ).** $X\sim$ Normal$(50, 25)$ (mean 50, variance 25). Which are true?
-(A) $P(X>50)=0.5$  (B) SD is 25  (C) $P(45<X<55)\approx0.683$  (D) $P(X=50)=0.5$
+- **A.** 4 and $-6$
+- **B.** 4 and 6
+- **C.** 6 and $-6$
+- **D.** $-4$ and $-6$
 
 <details>
-<summary><strong>Answer key with explanations</strong></summary>
+<summary>✅ Answer Q1</summary>
 
-1. **A.** Sum $2-1+3=4$; product $2\cdot(-1)\cdot3=-6$.
-2. **4.** Nullity $=$ columns $-$ rank $=7-3$.
-3. **A, B, D.** C is the opposite: invertible means only the trivial solution.
-4. **B.** Upper triangular ⇒ eigenvalues are diagonal entries.
-5. **2.5.** $\frac{\sin 5x}{2x} = \frac52\cdot\frac{\sin 5x}{5x} \to \frac52$.
-6. **A.** $f(0)=1$, $f(1)=0$ (cusp, minimum), $f(3)=2$ (endpoint maximum).
-7. **0.** Odd integrand over symmetric interval.
-8. **C.** $P(R)=0.6(0.1)+0.4(0.3)=0.06+0.12=0.18$; posterior $=0.12/0.18=2/3\approx0.67$.
-9. **1.7.** $1(0.5)+2(0.3)+3(0.2)=0.5+0.6+0.6$.
-10. **C.** Var$(2X+7)=4\cdot9=36$; the $+7$ does nothing.
-11. **0.00390625.** $(0.5)^8 = 1/256 \approx 0.0039$.
-12. **A, B, C.** Poisson mean = variance $=\lambda$; $P(0)=e^{-\lambda}$; support is non-negative integers.
-13. **B.** Memoryless: $P(\text{extra} \ge 10) = e^{-10/10}=e^{-1}$.
-14. **0.5.** Length above 5 is 3 out of total length 6.
-15. **A, C.** SD $=\sqrt{25}=5$, so $45$–$55$ is $\mu\pm\sigma$ ≈ 68.3%. Continuous: $P(X=50)=0$.
+**A.** Sum $2-1+3=4$; product $2\cdot(-1)\cdot3=-6$.
+
+</details>
+
+#### Q2 (NAT)
+$A$ is $4\times7$ with rank 3.
+
+Nullity of $A$ is:
+
+Your answer: ______
+
+<details>
+<summary>✅ Answer Q2</summary>
+
+**4.** Nullity $=$ columns $-$ rank $=7-3$.
+
+</details>
+
+#### Q3 (MSQ)
+For square $A$, which are equivalent to "$A$ is invertible"?
+
+- **A.** $\det A \ne 0$
+- **B.** $0$ is not an eigenvalue
+- **C.** $Ax=0$ has a non-trivial solution
+- **D.** rank$(A)=n$
+
+<details>
+<summary>✅ Answer Q3</summary>
+
+**A, B, D.** C is the opposite: invertible means only the trivial solution.
+
+</details>
+
+#### Q4 (MCQ)
+Eigenvalues of the matrix below are:
+
+$$\begin{pmatrix}5&2&0\\0&-1&7\\0&0&3\end{pmatrix}$$
+
+- **A.** 5, 2, 7
+- **B.** 5, $-1$, 3
+- **C.** 5, 3, 0
+- **D.** cannot tell without expansion
+
+<details>
+<summary>✅ Answer Q4</summary>
+
+**B.** Upper triangular ⇒ eigenvalues are diagonal entries.
+
+</details>
+
+#### Q5 (NAT)
+Evaluate the limit:
+
+$$\lim_{x\to0} \dfrac{\sin 5x}{2x}$$
+
+Your answer: ______
+
+<details>
+<summary>✅ Answer Q5</summary>
+
+**2.5.** $\frac{\sin 5x}{2x} = \frac52\cdot\frac{\sin 5x}{5x} \to \frac52$.
+
+</details>
+
+#### Q6 (MCQ)
+$f(x)=|x-1|$ on $[0,3]$.
+
+Maximum and minimum values are:
+
+- **A.** 2 and 0
+- **B.** 1 and 0
+- **C.** 2 and 1
+- **D.** 3 and 0
+
+<details>
+<summary>✅ Answer Q6</summary>
+
+**A.** $f(0)=1$, $f(1)=0$ (cusp, minimum), $f(3)=2$ (endpoint maximum).
+
+</details>
+
+#### Q7 (NAT)
+Evaluate the integral:
+
+$$\int_{-2}^{2} x^3\,dx$$
+
+Your answer: ______
+
+<details>
+<summary>✅ Answer Q7</summary>
+
+**0.** Odd integrand over symmetric interval.
+
+</details>
+
+#### Q8 (MCQ)
+Bag I (chosen with prob. 0.6) has 10% red balls; Bag II (prob. 0.4) has 30% red.
+
+A red ball is drawn. P(it came from Bag II) is nearest:
+
+- **A.** 0.40
+- **B.** 0.50
+- **C.** 0.67
+- **D.** 0.75
+
+<details>
+<summary>✅ Answer Q8</summary>
+
+**C.** $P(R)=0.6(0.1)+0.4(0.3)=0.06+0.12=0.18$; posterior $=0.12/0.18=2/3\approx0.67$.
+
+</details>
+
+#### Q9 (NAT)
+$X$ takes $1,2,3$ with probabilities $0.5,0.3,0.2$.
+
+$E[X]$ is:
+
+Your answer: ______
+
+<details>
+<summary>✅ Answer Q9</summary>
+
+**1.7.** $1(0.5)+2(0.3)+3(0.2)=0.5+0.6+0.6$.
+
+</details>
+
+#### Q10 (MCQ)
+If Var$(X)=9$, then Var$(2X+7)$ equals:
+
+- **A.** 18
+- **B.** 25
+- **C.** 36
+- **D.** 43
+
+<details>
+<summary>✅ Answer Q10</summary>
+
+**C.** Var$(2X+7)=4\cdot9=36$; the $+7$ does nothing.
+
+</details>
+
+#### Q11 (NAT)
+$X\sim$ Binomial$(8, 0.5)$.
+
+$P(X=8)$ is (as a decimal):
+
+Your answer: ______
+
+<details>
+<summary>✅ Answer Q11</summary>
+
+**0.00390625.** $(0.5)^8 = 1/256 \approx 0.0039$.
+
+</details>
+
+#### Q12 (MSQ)
+$X\sim$ Poisson$(4)$.
+
+Which are true?
+
+- **A.** $E[X]=4$
+- **B.** Var$(X)=4$
+- **C.** $P(X=0)=e^{-4}$
+- **D.** $P(X<0)>0$
+
+<details>
+<summary>✅ Answer Q12</summary>
+
+**A, B, C.** Poisson mean = variance $=\lambda$; $P(0)=e^{-\lambda}$; support is non-negative integers.
+
+</details>
+
+#### Q13 (MCQ)
+Waiting time is exponential with mean 10 min.
+
+Given 6 min already waited, P(waiting at least 10 more min) equals:
+
+- **A.** $e^{-1.6}$
+- **B.** $e^{-1}$
+- **C.** $e^{-0.6}$
+- **D.** $0.4$
+
+<details>
+<summary>✅ Answer Q13</summary>
+
+**B.** Memoryless: $P(\text{extra} \ge 10) = e^{-10/10}=e^{-1}$.
+
+</details>
+
+#### Q14 (NAT)
+$X\sim$ Uniform$(2,8)$.
+
+$P(X>5)$ is:
+
+Your answer: ______
+
+<details>
+<summary>✅ Answer Q14</summary>
+
+**0.5.** Length above 5 is 3 out of total length 6.
+
+</details>
+
+#### Q15 (MSQ)
+$X\sim$ Normal$(50, 25)$ (mean 50, variance 25).
+
+Which are true?
+
+- **A.** $P(X>50)=0.5$
+- **B.** SD is 25
+- **C.** $P(45<X<55)\approx0.683$
+- **D.** $P(X=50)=0.5$
+
+<details>
+<summary>✅ Answer Q15</summary>
+
+**A, C.** SD $=\sqrt{25}=5$, so $45$–$55$ is $\mu\pm\sigma$ ≈ 68.3%. Continuous: $P(X=50)=0$.
 
 </details>
 

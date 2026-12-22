@@ -20,9 +20,100 @@
 
 **The pipeline mental model:** characters → **tokens** (regular language, DFA) → **parse tree** (context-free, PDA) → annotated tree (attributes) → intermediate code → optimised code → target code. The lexer/parser split exists because token structure needs only finite memory, while nesting needs a stack — exactly the TOC hierarchy from the morning session.
 
+## 🧠 Important concepts in very simple words
+
+Read this first if the detailed sections feel dense. Each idea below is the same concept explained later, just in everyday language.
+
+### 🏭 Compiler phases
+- A compiler is like a factory line: first it reads the words, then checks the sentence structure, then checks meaning, then makes a rough plan, improves the plan, and finally writes machine code.
+- Analogy: translating a book — first recognise words, then grammar, then meaning, then write the final version.
+
+> [!IMPORTANT]
+> **Remember this line:** Lexical → syntax → semantic → intermediate code → optimisation → code generation; the symbol table (the compiler's notebook of names) is used by all phases.
+
+### 🎟️ Token, lexeme, pattern and maximal munch
+- A **lexeme** is the exact text you see, like `count`; a **token** is its category, like `id` (identifier, meaning a name); a **pattern** is the rule for recognising that category.
+- **Maximal munch** means: always grab the longest possible piece. Like reading `<=` as one symbol, not `<` then `=`.
+
+> [!IMPORTANT]
+> **Remember this line:** Longest match wins first; rule order only breaks a tie of equal length — that is how keyword `if` beats identifier `if`, but `ifx` is one identifier.
+
+### 👀 FIRST and FOLLOW
+- **FIRST** answers: "What can this piece of grammar start with?" **FOLLOW** answers: "What can come right after this piece?"
+- Analogy: FIRST is the possible first words of a sentence; FOLLOW is the possible next words after a phrase ends.
+
+> [!IMPORTANT]
+> **Remember this line:** FOLLOW never contains $\varepsilon$ (empty); if a piece can vanish (be empty), look at what comes after it.
+
+### ⬇️ LL(1) parsing
+- LL(1) means the parser reads left to right, builds the tree from the top, and peeks at just 1 next token to decide which rule to use.
+- It is like choosing a road at a junction by looking at only the next signboard — the choice must never be ambiguous.
+
+> [!IMPORTANT]
+> **Remember this line:** LL(1) means no table cell ever gets two productions; left recursion and ambiguity can never be LL(1).
+
+### ⬆️ LR parsing, items and conflicts
+- LR parsing works bottom-up: it collects pieces on a stack (a pile where you add and remove from the top), and when a full rule is recognised it **reduces** — replaces those pieces by the rule's left-hand side.
+- An **item** is a rule with a dot showing "I have seen up to here." A **conflict** means the parser cannot decide between shifting (taking the next token) and reducing, or between two reductions.
+
+> [!IMPORTANT]
+> **Remember this line:** Number of LR(0) items $= \sum (|\text{RHS}|+1)$, including the augmented production.
+
+### 🪜 LR(0), SLR, LALR and CLR — the power ladder
+- All four use the same basic machine; they differ only in how carefully they decide *when* a reduction is allowed. More care means fewer wrong reductions, so more grammars work.
+- Analogy: LR(0) reduces on any next word; SLR checks a rough list (FOLLOW); LALR checks the exact list but merges similar states; CLR checks exactly and merges nothing.
+
+> [!IMPORTANT]
+> **Remember this line:** LR(0) $\subsetneq$ SLR(1) $\subsetneq$ LALR(1) $\subsetneq$ CLR(1), and states: LR(0) = SLR = LALR $\le$ CLR. LALR merging can add reduce-reduce conflicts, never shift-reduce.
+
+### 🏷️ Synthesised vs inherited attributes
+- An **attribute** is extra information attached to a grammar symbol, like its type or value. **Synthesised** information flows up from children to parent (like adding children's values); **inherited** information flows down from parent or across from a sibling (like passing a declared type to variable names).
+- Analogy: synthesised = a manager totals reports from below; inherited = a manager passes instructions down.
+
+> [!IMPORTANT]
+> **Remember this line:** S-attributed = synthesised only (bottom-up works). L-attributed = inherited info may come only from the parent and left siblings.
+
+### 🧾 Three-address code (TAC) and DAGs
+- TAC breaks a big expression into tiny steps, each with at most one operator, like writing a recipe one action per line with temporary names `t1`, `t2`.
+- A **DAG** (directed acyclic graph — a diagram with arrows and no loops) shares repeated pieces: if `b * -c` appears twice, it is drawn once with two arrows pointing to it.
+
+> [!IMPORTANT]
+> **Remember this line:** A DAG makes common subexpressions (repeated calculations) visible as one shared node.
+
+### 🧱 Basic blocks and leaders
+- A basic block is a straight stretch of code with one entry at the top and one exit at the bottom — no jumps in or out in the middle.
+- A **leader** is the first instruction of a block. Find leaders first, and the blocks fall out automatically.
+
+> [!IMPORTANT]
+> **Remember this line:** Leaders = first instruction, every jump target, and the instruction right after a jump. The third rule is the one everyone forgets.
+
+### 🗂️ Activation records (stack frames)
+- Every time a function is called, it gets a fresh folder — its activation record — holding its arguments, local variables, return address, and links to other folders.
+- Analogy: recursion is a stack of folders, one per call, so each call's locals stay separate.
+
+> [!IMPORTANT]
+> **Remember this line:** Stack allocation supports recursion; returning a pointer to a local is unsafe because that folder is thrown away on return.
+
+### 🔭 Static vs dynamic scoping
+- **Scoping** means: when a name is used, which declaration does it refer to? Static (lexical) scoping looks at where the code is written; dynamic scoping looks at who called whom at run time.
+- Analogy: static = "the dictionary definition near where I wrote it"; dynamic = "whoever spoke most recently."
+
+> [!IMPORTANT]
+> **Remember this line:** In the classic snippet, static scoping prints the global value, dynamic scoping prints the caller's local value.
+
+### 📦 Parameter passing
+- Call by **value** hands over a photocopy — changes inside do not affect the caller. Call by **reference** hands over the original — changes do affect the caller.
+- Call by value-result copies in and copies back out; call by name re-evaluates the argument every time it is used.
+
+> [!IMPORTANT]
+> **Remember this line:** Reference can create aliasing (two names for the same variable); value cannot change the caller's variable.
+
+
 ---
 
 ## 1. 🟠 Phases of compilation & lexical analysis
+
+**In simple words:** the compiler first chops your code into words (tokens), just like reading a sentence word by word before understanding it.
 
 | Phase | Input → Output | Detects / does | Machine / tool |
 |---|---|---|---|
@@ -52,13 +143,17 @@ The lexer returns token + attribute value (e.g. pointer into symbol table for `i
 
 Routes: (a) **Thompson** regex → $\varepsilon$-NFA → subset construction → DFA → minimise; (b) **direct method**: augment with `#`, compute nullable/firstpos/lastpos/followpos; DFA states = position sets. No pattern matches → lexical error: report, skip a character, continue.
 
-**Quick check 1.** Why can't the lexer check balanced parentheses? *Parentheses nesting is context-free, not regular — a DFA has finite memory. That's the parser's job (stack). Conversely the parser never sees characters, only tokens.*
+**Quick check 1.** Why can't the lexer check balanced parentheses?
+
+*Answer: parentheses nesting is context-free, not regular — a DFA has finite memory. That's the parser's job (stack). Conversely the parser never sees characters, only tokens.*
 
 **PYQ pattern:** phases ordering/output, token counting for a code snippet, maximal-munch edge cases. Filter: [topic tests](https://gateoverflow.in/topic-exams) → Lexical Analysis / Compilation Phases.
 
 ---
 
 ## 2. 🔴 Parsing I: FIRST, FOLLOW, LL(1)
+
+**In simple words:** FIRST tells you how a piece can start, FOLLOW tells you what can come after it, and LL(1) uses one peeked token to pick the right grammar rule.
 
 Top-down (LL) parsing builds the tree from the root, producing a **leftmost derivation**, choosing a production using 1 lookahead token. Two grammar defects must be fixed first:
 
@@ -97,6 +192,8 @@ No conflicts → LL(1). Equivalent pairwise test: for $A \to \alpha \mid \beta$,
 
 ## 3. 🔴 Parsing II: LR(0), SLR, LALR, CLR
 
+**In simple words:** the parser piles up pieces and glues them together whenever a full grammar rule is complete; the four LR variants differ only in how carefully they decide when to glue.
+
 Bottom-up (LR) parsing shifts tokens onto a stack and **reduces** a handle (RHS of a production) to its LHS, producing a rightmost derivation in reverse. An **LR(0) item** is a production with a dot marking how much of the RHS has been seen: $A \to \alpha \cdot \beta$. **Closure:** if $A \to \alpha \cdot B\beta$ is in a set, add $B \to \cdot \gamma$ for every $B$-production, repeatedly. **Goto($I, X$)** = closure of items $A \to \alpha X \cdot \beta$ for $A \to \alpha \cdot X\beta \in I$. The **canonical collection** = all item sets reachable from closure($S' \to \cdot S$) via goto; each set is a parser state. Augmenting with $S' \to S$ gives a unique accept item $S' \to S\cdot$.
 
 > [!IMPORTANT]
@@ -131,13 +228,17 @@ $$\text{LR(0)} \subsetneq \text{SLR(1)} \subsetneq \text{LALR(1)} \subsetneq \te
 > [!WARNING]
 > **Traps:** (1) LALR has the **same** number of states as SLR — merging is relative to CLR, not an extra reduction. (2) "Grammar is LR(1)" vs "language is deterministic CFL": LR(1) grammars generate exactly the DCFLs; a DCFL may need a different grammar to be SLR/LALR. (3) Dangling-else grammar is the classic shift-reduce conflict, resolved in practice by preferring shift. (4) Operator-precedence parsing handles ambiguous expression grammars via precedence/associativity declarations — it doesn't make the grammar unambiguous.
 
-**Quick check 2.** A grammar is SLR(1) but its LR(0) table has a conflict. Possible? *Yes — SLR restricts reduces to FOLLOW sets, which can remove the LR(0) conflict without changing states.*
+**Quick check 2.** A grammar is SLR(1) but its LR(0) table has a conflict. Possible?
+
+*Answer: yes — SLR restricts reduces to FOLLOW sets, which can remove the LR(0) conflict without changing states.*
 
 **PYQ pattern:** count item sets / states / conflicts, classify a grammar in the LR hierarchy, compare state counts across parsers. Filter: [topic tests](https://gateoverflow.in/topic-exams) → LR Parser / Parsing.
 
 ---
 
 ## 4. 🔴 Syntax-directed translation (SDT)
+
+**In simple words:** while parsing, we also carry extra information (like types and values) up and down the tree to check meaning and generate code.
 
 An **SDD** (syntax-directed definition) = CFG + attributes on grammar symbols + semantic rules per production. An **SDT** (translation scheme) embeds semantic **actions** $\{ \dots \}$ inside production RHSs, executed when the parser reaches that point.
 
@@ -147,10 +248,31 @@ An **SDD** (syntax-directed definition) = CFG + attributes on grammar symbols + 
 > [!IMPORTANT]
 > **S-attributed:** *only* synthesised attributes → evaluable bottom-up during LR parsing (actions at RHS ends). **L-attributed:** each inherited attribute of a symbol depends only on the parent's inherited attributes and attributes of **left** siblings → evaluable in one left-to-right depth-first pass; suits LL parsing (and LR with marker non-terminals). Every S-attributed definition is L-attributed; the converse fails. Inherited attributes can **never** appear in an S-attributed definition.
 
-**Worked example 4 (inherited).** Declarations `int a, b, c`:
-$D \to T\,L$, $T \to \text{int} \mid \text{float}$, $L \to L_1, \text{id} \mid \text{id}$, with rules $L.inh = T.type$; $L_1.inh = L.inh$; $\text{addType}(\text{id}.entry, L.inh)$. The type flows down from $T$ into $L$ — inherited, L-attributed (depends on left sibling $T$), not S-attributed.
+**Worked example 4 (inherited).** Declarations `int a, b, c`, with grammar:
 
-**Worked example 5 (synthesised / postfix).** $E \to E_1 + T\ \{\text{print}('+')\}$, $E \to T$, $T \to \text{num}\ \{\text{print}(\text{num}.val)\}$. On `3 + 4` the actions print `3 4 +` — postfix falls out of post-order action placement. Moving an action **inside** a production (before the RHS is fully parsed) is what makes schemes L-attributed rather than S-attributed; in bottom-up parsing such mid-rule actions need marker non-terminals $M \to \varepsilon\ \{\text{action}\}$.
+```text
+D -> T L
+T -> int | float
+L -> L1 , id | id
+```
+
+Semantic rules:
+
+- $L.inh = T.type$
+- $L_1.inh = L.inh$
+- $\text{addType}(\text{id}.entry, L.inh)$
+
+The type flows down from $T$ into $L$ — inherited, L-attributed (depends on left sibling $T$), not S-attributed.
+
+**Worked example 5 (synthesised / postfix).**
+
+```text
+E -> E1 + T   { print('+') }
+E -> T
+T -> num      { print(num.val) }
+```
+
+On `3 + 4` the actions print `3 4 +` — postfix falls out of post-order action placement. Moving an action **inside** a production (before the RHS is fully parsed) is what makes schemes L-attributed rather than S-attributed; in bottom-up parsing such mid-rule actions need marker non-terminals $M \to \varepsilon\ \{\text{action}\}$.
 
 **Dependency graphs:** nodes = attribute instances, edges = "must be computed before". Evaluation is possible iff the graph is acyclic; a **parse-tree** evaluation order is a topological order. GATE asks: given rules, classify S/L/neither, or find a valid evaluation order, or compute an attribute value for a given input.
 
@@ -163,14 +285,50 @@ $D \to T\,L$, $T \to \text{int} \mid \text{float}$, $L \to L_1, \text{id} \mid \
 
 ## 5. 🟠 Intermediate code & basic blocks
 
-**Three-address code (TAC):** instructions of form $x = y\ \text{op}\ z$, $x = \text{op}\ y$, $x = y$, `goto L`, `if x relop y goto L`, `param x`, `call p, n`, $x = y[i]$, $x[i] = y$, $x = \&y$, $x = {}^*y$. Representations: **quadruples** (op, arg1, arg2, result), **triples** (op, arg1, arg2 — result referenced by instruction index), **indirect triples** (list of pointers to triples; reordering is cheap). Syntax trees/DAGs are the graphical IR: a **DAG** shares common subexpressions as one node.
+**In simple words:** big expressions are broken into tiny one-operator steps, and the code is cut into straight-line blocks so it is easy to improve and generate.
 
-**Worked example 6.** $a = b * -c + b * -c$: TAC `t1 = -c; t2 = b * t1; t3 = -c; t4 = b * t3; t5 = t2 + t4; a = t5`. The DAG has one node for $-c$ and one for $b * (-c)$ with two parents — common subexpression visible structurally. Backpatching (truelist/falselist) generates jump code for boolean expressions and control flow in one pass without knowing target addresses yet.
+**Three-address code (TAC)** uses instructions of these forms:
+
+```text
+x = y op z
+x = op y
+x = y
+goto L
+if x relop y goto L
+param x
+call p, n
+x = y[i]
+x[i] = y
+x = &y
+x = *y
+```
+
+Representations:
+
+- **Quadruples:** (op, arg1, arg2, result).
+- **Triples:** (op, arg1, arg2) — the result is referenced by instruction index.
+- **Indirect triples:** a list of pointers to triples; reordering is cheap.
+
+Syntax trees/DAGs are the graphical IR: a **DAG** shares common subexpressions as one node.
+
+**Worked example 6.** For $a = b * -c + b * -c$, the TAC is:
+
+```text
+t1 = -c
+t2 = b * t1
+t3 = -c
+t4 = b * t3
+t5 = t2 + t4
+a  = t5
+```
+
+The DAG has one node for $-c$ and one for $b * (-c)$ with two parents — common subexpression visible structurally. Backpatching (truelist/falselist) generates jump code for boolean expressions and control flow in one pass without knowing target addresses yet.
 
 **Basic blocks:** maximal straight-line sequences — enter only at the top, exit only at the bottom. **Leaders:** (1) first instruction; (2) any jump target; (3) instruction immediately after a jump. Each leader starts a block ending just before the next leader. Blocks + control-flow edges = **flow graph**.
 
-**Worked example 7.** 
-```
+**Worked example 7.**
+
+```text
 1: i = 1
 2: if i > 10 goto 6
 3: t = t + i
@@ -178,13 +336,22 @@ $D \to T\,L$, $T \to \text{int} \mid \text{float}$, $L \to L_1, \text{id} \mid \
 5: goto 2
 6: print t
 ```
-Leaders: 1 (first), 2 (target of 5), 6 (target of 2), 3 (after jump at 2)... wait, rule (3): instruction after a jump — after 2 comes 3, after 5 comes 6 (already a leader). Leaders $\{1,2,3,6\}$ → blocks $[1]$, $[2]$, $[3,4,5]$, $[6]$: **4 blocks**. Edges: $1\to2$, $2\to3$, $2\to6$, $3\text{-block}\to2$. **Next-use information** (computed by a backward scan of a block) tells code generation when a variable's register copy can be freed.
+Leaders, by the three rules:
+
+- 1 — first instruction
+- 2 — target of the jump at 5
+- 6 — target of the jump at 2
+- 3 — instruction after the jump at 2 (the instruction after 5 is 6, already a leader)
+
+Leaders $\{1,2,3,6\}$ → blocks $[1]$, $[2]$, $[3,4,5]$, $[6]$: **4 blocks**. Edges: $1\to2$, $2\to3$, $2\to6$, $3\text{-block}\to2$. **Next-use information** (computed by a backward scan of a block) tells code generation when a variable's register copy can be freed.
 
 **PYQ pattern:** count basic blocks/leaders, TAC instruction counts, DAG node counts, quadruple vs triple questions. Filter: [topic tests](https://gateoverflow.in/topic-exams) → Intermediate Code / Basic Blocks, Three Address Code.
 
 ---
 
 ## 6. 🟠 Runtime environments & activation records
+
+**In simple words:** every function call gets its own folder of data while it runs; scoping and parameter passing decide which variables that folder can see and change.
 
 Each procedure **activation** (one execution) gets an **activation record** (stack frame):
 
@@ -225,6 +392,8 @@ Static scoping prints **1** ($f$ sees the global $x$ — its lexical environment
 
 ## 7. 🟡 Optimisation & data-flow analysis
 
+**In simple words:** we track facts like "is this value still needed later?" through the program, then use those facts to delete or simplify useless work.
+
 **Local** optimisation works within a basic block (constant folding/propagation, common subexpression elimination via DAG, dead-code elimination, algebraic simplification, strength reduction $x*2 \to x+x$, copy propagation). **Global** optimisation needs facts across blocks — computed by **data-flow analysis**: iterative equations over the flow graph until fixpoint.
 
 > [!IMPORTANT]
@@ -237,7 +406,11 @@ Static scoping prints **1** ($f$ sees the global $x$ — its lexical environment
 > use$[B]$ = variables used in $B$ before any definition in $B$ (upward-exposed uses); def$[B]$ = variables defined in $B$.
 
 **Worked example 9 (liveness).** Blocks: $B_1$: `a = 1; b = 2` → $B_2$: `c = a + b; if c > 0 goto B2` (self-loop) → $B_3$: `print c`.
-use/def: $B_1$: use $\emptyset$, def $\{a,b\}$; $B_2$: use $\{a,b,c\}$... careful: in $B_2$, $a,b$ are used before definition (upward-exposed), $c$ is defined then used, so use$[B_2] = \{a,b\}$, def$[B_2] = \{c\}$; $B_3$: use $\{c\}$, def $\emptyset$.
+use/def sets:
+
+- $B_1$: use $\emptyset$, def $\{a,b\}$
+- $B_2$: use $\{a,b\}$, def $\{c\}$ — careful: $a,b$ are used before any definition in $B_2$ (upward-exposed), while $c$ is defined first and only then used, so $c$ is **not** in use$[B_2]$
+- $B_3$: use $\{c\}$, def $\emptyset$
 Iterate backwards: OUT$[B_3]=\emptyset$, IN$[B_3]=\{c\}$. OUT$[B_2]=$ IN$[B_2]\cup$ IN$[B_3]$; IN$[B_2] = \{a,b\} \cup (\text{OUT}[B_2]-\{c\})$. Start IN$[B_2]=\emptyset$: OUT$[B_2]=\{c\}$, IN$[B_2]=\{a,b\}$. Next round: OUT$[B_2]=\{a,b,c\}$, IN$[B_2]=\{a,b\}$ — stable. So $a,b$ are live into the loop (needed every iteration), $c$ is live out of $B_2$ toward $B_3$. IN$[B_1] = \emptyset \cup (\{a,b\} - \{a,b\}) = \emptyset$: nothing live at program entry, as expected.
 
 **Also:** available expressions (forward, must, intersection — global CSE); constant propagation. **Register allocation:** colour the liveness interference graph with $k$ registers; spill if uncolourable. Loop opts: code motion, induction-variable elimination.
@@ -258,7 +431,7 @@ Iterate backwards: OUT$[B_3]=\emptyset$, IN$[B_3]=\{c\}$. OUT$[B_2]=$ IN$[B_2]\c
 | FIRST/FOLLOW | nullable-aware scan; FOLLOW(start) $\ni \$$; FOLLOW never has $\varepsilon$ |
 | LL(1) | no table cell with 2 productions; left recursion/ambiguity ⇒ never LL(1) |
 | Fixes | left recursion: $A\to\beta A', A'\to\alpha A'\mid\varepsilon$; left factoring for prefixes |
-| LR items | $\sum (|\text{RHS}|+1)$ incl. augmented; $\varepsilon$-production = 1 item |
+| LR items | $\sum (\lvert\text{RHS}\rvert+1)$ incl. augmented; $\varepsilon$-production = 1 item |
 | LR hierarchy | LR(0) $\subsetneq$ SLR $\subsetneq$ LALR $\subsetneq$ CLR; states LR(0)=SLR=LALR $\le$ CLR |
 | LALR merging | same-core merge; can add reduce-reduce, never shift-reduce conflicts |
 | S-attributed | synthesised only; bottom-up (LR) evaluation |
@@ -278,61 +451,217 @@ Iterate backwards: OUT$[B_3]=\emptyset$, IN$[B_3]=\{c\}$. OUT$[B_2]=$ IN$[B_2]\c
 > [!NOTE]
 > All 12 questions below are **original**, written for this repo in GATE style (MCQ / MSQ / NAT) — not copied from any paper or site. Real PYQs: [GATE Overflow topic tests](https://gateoverflow.in/topic-exams), [previous years](https://gateoverflow.in/previous-years); official mocks: [NPTEL GATE exam page](https://gate.nptel.ac.in/exam.html).
 
-**Q1 (NAT).** Grammar $S \to ABd$, $A \to a \mid \varepsilon$, $B \to b \mid \varepsilon$ (Worked example 2). How many cells of its LL(1) table are filled?
+#### Q1 (NAT)
 
-<details><summary>Answer</summary>**8** — $S$ row: $a,b,d$ (3); $A$ row: $a$ plus FOLLOW($A$)$=\{b,d\}$ (3); $B$ row: $b$ plus FOLLOW($B$)$=\{d\}$ (2). Total $3+3+2=8$.</details>
+Grammar:
 
-**Q2 (MCQ).** With patterns `id = letter(letter|digit)*`, keyword `do`, and operators, how does maximal munch tokenise `do1`?
-(A) keyword `do`, num `1`  (B) `id(do1)`  (C) `id(do)`, num `1`  (D) lexical error
+```text
+S -> A B d
+A -> a | ε
+B -> b | ε
+```
 
-<details><summary>Answer</summary>**(B)** — longest match wins: `id` matches all 3 characters; rule order only breaks equal-length ties.</details>
+(Worked example 2.) How many cells of its LL(1) table are filled?
 
-**Q3 (MSQ).** Which statements about the LR family are true?
-(A) Every SLR(1) grammar is LALR(1)  (B) LALR(1) and SLR(1) tables have the same number of states  (C) Merging CLR states to form LALR can create shift-reduce conflicts  (D) Every LR(0) grammar is SLR(1)
+Your answer: ______
 
-<details><summary>Answer</summary>**(A), (B), (D).** (C) is false: merging can create only reduce-reduce conflicts.</details>
+<details>
+<summary>✅ Answer Q1</summary>
 
-**Q4 (NAT).** Grammar: $S \to aSb \mid ab$. Including the augmented production $S' \to S$, how many LR(0) items does the grammar have in total?
+**8** — $S$ row: $a,b,d$ (3); $A$ row: $a$ plus FOLLOW($A$)$=\{b,d\}$ (3); $B$ row: $b$ plus FOLLOW($B$)$=\{d\}$ (2). Total $3+3+2=8$.
 
-<details><summary>Answer</summary>**9** — items $= \sum(|\text{RHS}|+1)$: $S'\to S$ gives 2, $S\to aSb$ gives 4, $S\to ab$ gives 3; total $2+4+3 = 9$.</details>
+</details>
 
-**Q5 (MCQ).** An SDD has an inherited attribute of a symbol depending on a **right** sibling's synthesised attribute, all other rules L-attributed. The SDD is:
-(A) S-attributed  (B) L-attributed  (C) neither S- nor L-attributed  (D) both
+#### Q2 (MCQ)
 
-<details><summary>Answer</summary>**(C)** — inherited attributes rule out S-attributed; dependence on a right sibling rules out L-attributed.</details>
+With patterns `id = letter(letter|digit)*`, keyword `do`, and operators, how does maximal munch tokenise `do1`?
 
-**Q6 (NAT).** TAC: `1: x = 0` · `2: if x >= 5 goto 6` · `3: x = x + 1` · `4: y = y + x` · `5: goto 2` · `6: print y`. How many basic blocks?
+- **A.** keyword `do`, num `1`
+- **B.** `id(do1)`
+- **C.** `id(do)`, num `1`
+- **D.** lexical error
 
-<details><summary>Answer</summary>**4** — leaders $\{1, 2, 3, 6\}$ (first; target of 5; after jump at 2; target of 2), blocks $[1],[2],[3,4,5],[6]$.</details>
+<details>
+<summary>✅ Answer Q2</summary>
 
-**Q7 (MCQ).** Which phase detects use of an undeclared variable?
-(A) Lexical analysis  (B) Syntax analysis  (C) Semantic analysis  (D) Code generation
+**(B)** — longest match wins: `id` matches all 3 characters; rule order only breaks equal-length ties.
 
-<details><summary>Answer</summary>**(C)** — declaration/type checks are semantic; the lexer and parser accept the token stream and grammar regardless.</details>
+</details>
 
-**Q8 (MSQ).** Which are true of activation records / allocation?
-(A) Stack allocation supports recursion  (B) Returning a pointer to a local variable is safe under stack allocation  (C) Access links support static scoping with nested procedures  (D) Heap allocation requires compile-time-known lifetimes
+#### Q3 (MSQ)
 
-<details><summary>Answer</summary>**(A) and (C).** (B) creates a dangling reference when the frame is popped; (D) is backwards — heap is for dynamic lifetimes.</details>
+Which statements about the LR family are true?
 
-**Q9 (MCQ).** In liveness analysis, IN$[B]$ is computed from:
-(A) IN of predecessors  (B) OUT$[B]$ via use/def of $B$  (C) gen/kill of $B$  (D) FOLLOW sets
+- **A.** Every SLR(1) grammar is LALR(1)
+- **B.** LALR(1) and SLR(1) tables have the same number of states
+- **C.** Merging CLR states to form LALR can create shift-reduce conflicts
+- **D.** Every LR(0) grammar is SLR(1)
 
-<details><summary>Answer</summary>**(B)** — IN$[B] =$ use$[B] \cup ($OUT$[B] -$ def$[B])$; OUT$[B]$ comes from successors' IN (backward analysis).</details>
+<details>
+<summary>✅ Answer Q3</summary>
 
-**Q10 (NAT).** Grammar $E \to E + T \mid T$, $T \to \text{id}$. After eliminating left recursion, how many productions does the grammar have?
+**(A), (B), (D).** (C) is false: merging can create only reduce-reduce conflicts.
 
-<details><summary>Answer</summary>**4** — $E \to T E'$, $E' \to + T E'$, $E' \to \varepsilon$, $T \to \text{id}$.</details>
+</details>
 
-**Q11 (MSQ).** Which transformations are valid optimisations (preserve semantics) in general?
-(A) Constant folding: `x = 2 + 3` → `x = 5`  (B) Replacing `x = y + 0` by `x = y` for integers  (C) Deleting `x = f()` where `f` has side effects and `x` is dead  (D) Strength reduction: `x * 2` → `x + x` for integers
+#### Q4 (NAT)
 
-<details><summary>Answer</summary>**(A), (B), (D).** (C) is invalid: the call's side effects are observable even if `x` is dead.</details>
+Grammar:
 
-**Q12 (MCQ).** A grammar is ambiguous. Which parsers can parse it **without** extra disambiguating rules?
-(A) LL(1)  (B) SLR(1)  (C) LALR(1)  (D) None of these
+```text
+S -> a S b | a b
+```
 
-<details><summary>Answer</summary>**(D)** — an ambiguous grammar is not LL($k$) or LR($k$) for any $k$; real tools resolve conflicts with precedence declarations or default shift.</details>
+Including the augmented production $S' \to S$, how many LR(0) items does the grammar have in total?
+
+Your answer: ______
+
+<details>
+<summary>✅ Answer Q4</summary>
+
+**9** — items $= \sum(|\text{RHS}|+1)$: $S'\to S$ gives 2, $S\to aSb$ gives 4, $S\to ab$ gives 3; total $2+4+3 = 9$.
+
+</details>
+
+#### Q5 (MCQ)
+
+An SDD has an inherited attribute of a symbol depending on a **right** sibling's synthesised attribute, all other rules L-attributed. The SDD is:
+
+- **A.** S-attributed
+- **B.** L-attributed
+- **C.** neither S- nor L-attributed
+- **D.** both
+
+<details>
+<summary>✅ Answer Q5</summary>
+
+**(C)** — inherited attributes rule out S-attributed; dependence on a right sibling rules out L-attributed.
+
+</details>
+
+#### Q6 (NAT)
+
+TAC:
+
+```text
+1: x = 0
+2: if x >= 5 goto 6
+3: x = x + 1
+4: y = y + x
+5: goto 2
+6: print y
+```
+
+How many basic blocks?
+
+Your answer: ______
+
+<details>
+<summary>✅ Answer Q6</summary>
+
+**4** — leaders $\{1, 2, 3, 6\}$ (first; target of 5; after jump at 2; target of 2), blocks $[1],[2],[3,4,5],[6]$.
+
+</details>
+
+#### Q7 (MCQ)
+
+Which phase detects use of an undeclared variable?
+
+- **A.** Lexical analysis
+- **B.** Syntax analysis
+- **C.** Semantic analysis
+- **D.** Code generation
+
+<details>
+<summary>✅ Answer Q7</summary>
+
+**(C)** — declaration/type checks are semantic; the lexer and parser accept the token stream and grammar regardless.
+
+</details>
+
+#### Q8 (MSQ)
+
+Which are true of activation records / allocation?
+
+- **A.** Stack allocation supports recursion
+- **B.** Returning a pointer to a local variable is safe under stack allocation
+- **C.** Access links support static scoping with nested procedures
+- **D.** Heap allocation requires compile-time-known lifetimes
+
+<details>
+<summary>✅ Answer Q8</summary>
+
+**(A) and (C).** (B) creates a dangling reference when the frame is popped; (D) is backwards — heap is for dynamic lifetimes.
+
+</details>
+
+#### Q9 (MCQ)
+
+In liveness analysis, IN$[B]$ is computed from:
+
+- **A.** IN of predecessors
+- **B.** OUT$[B]$ via use/def of $B$
+- **C.** gen/kill of $B$
+- **D.** FOLLOW sets
+
+<details>
+<summary>✅ Answer Q9</summary>
+
+**(B)** — IN$[B] =$ use$[B] \cup ($OUT$[B] -$ def$[B])$; OUT$[B]$ comes from successors' IN (backward analysis).
+
+</details>
+
+#### Q10 (NAT)
+
+Grammar:
+
+```text
+E -> E + T | T
+T -> id
+```
+
+After eliminating left recursion, how many productions does the grammar have?
+
+Your answer: ______
+
+<details>
+<summary>✅ Answer Q10</summary>
+
+**4** — $E \to T E'$, $E' \to + T E'$, $E' \to \varepsilon$, $T \to \text{id}$.
+
+</details>
+
+#### Q11 (MSQ)
+
+Which transformations are valid optimisations (preserve semantics) in general?
+
+- **A.** Constant folding: `x = 2 + 3` → `x = 5`
+- **B.** Replacing `x = y + 0` by `x = y` for integers
+- **C.** Deleting `x = f()` where `f` has side effects and `x` is dead
+- **D.** Strength reduction: `x * 2` → `x + x` for integers
+
+<details>
+<summary>✅ Answer Q11</summary>
+
+**(A), (B), (D).** (C) is invalid: the call's side effects are observable even if `x` is dead.
+
+</details>
+
+#### Q12 (MCQ)
+
+A grammar is ambiguous. Which parsers can parse it **without** extra disambiguating rules?
+
+- **A.** LL(1)
+- **B.** SLR(1)
+- **C.** LALR(1)
+- **D.** None of these
+
+<details>
+<summary>✅ Answer Q12</summary>
+
+**(D)** — an ambiguous grammar is not LL($k$) or LR($k$) for any $k$; real tools resolve conflicts with precedence declarations or default shift.
+
+</details>
 
 ---
 
@@ -352,8 +681,10 @@ Iterate backwards: OUT$[B_3]=\emptyset$, IN$[B_3]=\{c\}$. OUT$[B_2]=$ IN$[B_2]\c
 
 ## 🔗 Sources & further practice
 
-- PYQs (topic-wise): https://gateoverflow.in/topic-exams · full papers: https://gateoverflow.in/previous-years
-- NPTEL GATE portal: https://gate.nptel.ac.in/ · exam/mock page: https://gate.nptel.ac.in/exam.html
+- PYQs (topic-wise): https://gateoverflow.in/topic-exams
+- Full papers: https://gateoverflow.in/previous-years
+- NPTEL GATE portal: https://gate.nptel.ac.in/
+- Exam/mock page: https://gate.nptel.ac.in/exam.html
 - NPTEL Compiler Design course outline (IIT Madras): https://archive.nptel.ac.in/content/syllabus_pdf/106106237.pdf
 - Compiler Design formula sheet (parsing, SDT, data-flow): https://gate.athash.in/sheets/compiler-design/
 - Parsing in GATE: LL(1) and LR conflicts: https://gateguide.co.in/articles/gate-cse-parsing-ll-lr-questions/
